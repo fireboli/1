@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: telegram_bot
+    restart: unless-stopped
+    command: python -c "from bot.main import run; run()"
+    env_file:
+      - .env
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_SUPERUSERS=${TELEGRAM_SUPERUSERS}
+      - TELEGRAM_DB_PATH=/app/data/moderation.db
+      - TELEGRAM_ECONOMY_DB_PATH=/app/data/economy.db
+    volumes:
+      # Монтируем папку data для сохранения баз данных
+      # На хостинге замените на путь к сетевому диску или volume
+      - ./data:/app/data
+    networks:
+      - bot_network
+
+networks:
+  bot_network:
+    driver: bridge
+
